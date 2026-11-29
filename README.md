@@ -1,8 +1,6 @@
-# Portfolio · Angeles Barga
+# Tablero de tareas en Google Sheets · Barga y Asoc.
 
-**[Ver el caso de estudio →](https://angelesvictoria26.github.io/tablero/)**  ·  [English version](https://angelesvictoria26.github.io/tablero/#en)
-
-## Tablero de tareas · Barga y Asoc.
+**[Ver el caso de estudio →](https://angelesvictoria26.github.io/tablero-tareas-google-sheets/)**  ·  [English version](https://angelesvictoria26.github.io/tablero-tareas-google-sheets/#en)
 
 Sistema de gestión de tareas para Barga y Asoc., una inmobiliaria familiar con tres socios. El equipo estima con *story points*; el socio director ve días, fechas de entrega en rango y un semáforo. Los mismos datos, leídos de dos maneras.
 
@@ -22,15 +20,14 @@ El panel del director es una sola consulta `QUERY` sobre la hoja de tareas, orde
 
 | Archivo | Qué es |
 |---|---|
-| `tablero/index.html` | El caso de estudio, con una demo interactiva del panel (datos de ejemplo). |
-| `index.html` | Portada que redirige al caso de estudio. |
+| `index.html` | El caso de estudio, con una demo interactiva del panel (datos de ejemplo). |
 
 La página es HTML, CSS y JavaScript sin dependencias. Los datos de la demo son de ejemplo y no salen del tablero real.
 
 ---
 
-## Task board · Barga y Asoc. (English)
+## English
 
 A task management system for Barga y Asoc., a family-run real estate firm with three partners. The team estimates in story points; the managing partner sees days, delivery ranges and a traffic light. Same data, read two ways. Built with Google Sheets and Apps Script, including an automatic weekly email digest for the director.
 
-**[See the case study →](https://angelesvictoria26.github.io/tablero/#en)**
+**[See the case study →](https://angelesvictoria26.github.io/tablero-tareas-google-sheets/#en)**
