@@ -1,6 +1,6 @@
 # Tablero de tareas en Google Sheets · Barga y Asoc.
 
-**[Ver el caso de estudio →](https://angelesvictoria26.github.io/tablero-tareas-google-sheets/)**  ·  [English version](https://angelesvictoria26.github.io/tablero-tareas-google-sheets/#en)
+**[📋 Usá la plantilla gratis →](https://docs.google.com/spreadsheets/d/1oyIM85bu1NS46qFIUoRGyOjo1SFkLF8-Z9QEw1ApNUU/copy)**  ·  **[Ver el caso de estudio →](https://angelesvictoria26.github.io/tablero-tareas-google-sheets/)**  ·  [English version](https://angelesvictoria26.github.io/tablero-tareas-google-sheets/#en)
 
 Sistema de gestión de tareas para Barga y Asoc., una inmobiliaria familiar con tres socios. El equipo estima con *story points*; el socio director ve días, fechas de entrega en rango y un semáforo. Los mismos datos, leídos de dos maneras.
 
