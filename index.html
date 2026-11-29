@@ -176,6 +176,14 @@ h2{font-family:var(--display);font-weight:700;font-size:clamp(1.6rem,3vw,2.2rem)
 .mail-item small{display:block;color:var(--ink-2);font-size:12px;margin:2px 0 4px}
 .mail-btn{background:var(--surface);border-radius:0 0 8px 8px;padding:4px 16px 16px}
 .mail-btn span{display:inline-block;background:var(--accent);color:#FFFFFF;font-weight:600;font-size:13px;padding:8px 14px;border-radius:6px}
+.cta{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:28px}
+.btn{display:inline-flex;align-items:center;gap:8px;background:var(--accent);color:#FFFFFF;text-decoration:none;font:600 15px var(--body);padding:12px 20px;border-radius:8px}
+.btn:hover{filter:brightness(1.08)}
+.cta-note{font-size:13.5px;color:var(--ink-2)}
+#plantilla .btn{margin-top:18px}
+#plantilla .cta-note{margin-top:12px}
+.steps{margin:18px 0 0;padding-left:22px;max-width:640px;font-size:15px}
+.steps li{padding:4px 0}
 footer{margin-top:72px;padding-block:28px 40px;border-top:1px solid var(--line);color:var(--ink-2);font-size:13px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 @media (prefers-reduced-motion:no-preference){.item,.tile b{transition:color .2s ease, background-color .2s ease}}
 </style>
@@ -205,6 +213,10 @@ footer{margin-top:72px;padding-block:28px 40px;border-top:1px solid var(--line);
       <div><dt><span data-lang="es">Usuarios</span><span data-lang="en">Users</span></dt><dd><span data-lang="es">3 socios, uso diario</span><span data-lang="en">3 partners, daily use</span></dd></div>
       <div><dt><span data-lang="es">Año</span><span data-lang="en">Year</span></dt><dd>2026</dd></div>
     </dl>
+    <div class="cta">
+      <a class="btn" href="https://docs.google.com/spreadsheets/d/1oyIM85bu1NS46qFIUoRGyOjo1SFkLF8-Z9QEw1ApNUU/copy" target="_blank" rel="noopener"><span data-lang="es">Usá la plantilla gratis</span><span data-lang="en">Get the free template</span> →</a>
+      <span class="cta-note"><span data-lang="es">Te queda una copia editable en tu Google Drive.</span><span data-lang="en">You get your own editable copy in Google Drive.</span></span>
+    </div>
   </section>
 
   <section aria-labelledby="demo-title">
@@ -381,6 +393,20 @@ footer{margin-top:72px;padding-block:28px 40px;border-top:1px solid var(--line);
       <li><b><span data-lang="es">Carga por persona</span><span data-lang="en">Workload</span></b><span><span data-lang="es">Tareas en fila por persona, para que las entregas no se calculen como si todo arrancara el mismo día.</span><span data-lang="en">Queue each person's tasks, so deliveries aren't calculated as if everything started on the same day.</span></span></li>
       <li><b><span data-lang="es">Desde el celular</span><span data-lang="en">From a phone</span></b><span><span data-lang="es">Un formulario corto para cargar tareas o cambiar estados sin abrir la planilla.</span><span data-lang="en">A short form to add tasks or update statuses without opening the spreadsheet.</span></span></li>
     </ul>
+  </section>
+
+  <section class="cs" id="plantilla">
+    <h2><span data-lang="es">Usalo con tu equipo</span><span data-lang="en">Use it with your team</span></h2>
+    <p class="col" data-lang="es">La plantilla es el mismo tablero, sin datos de la inmobiliaria y con tareas de ejemplo. Es gratis y cada persona trabaja sobre su propia copia.</p>
+    <p class="col" data-lang="en">The template is the same board, without the firm's data and with sample tasks. It's free, and everyone works on their own copy.</p>
+    <ol class="steps">
+      <li><span data-lang="es">Tocá el botón e iniciá sesión con tu cuenta de Google.</span><span data-lang="en">Click the button and sign in with your Google account.</span></li>
+      <li><span data-lang="es">Elegí «Hacer una copia». Queda en tu Drive.</span><span data-lang="en">Choose "Make a copy". It's saved to your Drive.</span></li>
+      <li><span data-lang="es">En «Listas», cargá tus proyectos y tu equipo. Borrá las filas de ejemplo y empezá.</span><span data-lang="en">In "Listas", add your projects and team. Clear the sample rows and start.</span></li>
+    </ol>
+    <a class="btn" href="https://docs.google.com/spreadsheets/d/1oyIM85bu1NS46qFIUoRGyOjo1SFkLF8-Z9QEw1ApNUU/copy" target="_blank" rel="noopener"><span data-lang="es">Hacer mi copia</span><span data-lang="en">Make my copy</span> →</a>
+    <p class="cta-note" data-lang="es">La plantilla está en español. El resumen semanal por mail es opcional y se activa desde la hoja «Cómo usar».</p>
+    <p class="cta-note" data-lang="en">The template is in Spanish. The weekly email digest is optional and is set up from the "Cómo usar" sheet.</p>
   </section>
 
   <footer>

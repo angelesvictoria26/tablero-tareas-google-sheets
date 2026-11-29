@@ -6,6 +6,14 @@ Sistema de gestión de tareas para Barga y Asoc., una inmobiliaria familiar con 
 
 **Rol:** Directora de Marketing y Operaciones · **Herramientas:** Google Sheets, Apps Script · **Año:** 2026
 
+### Usalo con tu equipo
+
+**[📋 Hacer mi copia de la plantilla →](https://docs.google.com/spreadsheets/d/1oyIM85bu1NS46qFIUoRGyOjo1SFkLF8-Z9QEw1ApNUU/copy)**
+
+1. Abrí el link e iniciá sesión con tu cuenta de Google.
+2. Elegí **Hacer una copia**: te queda tu propio tablero, editable, en tu Drive.
+3. En la hoja **Listas** cargá tus proyectos y tu equipo, borrá las filas de ejemplo y empezá.
+
 ### Cómo funciona
 
 1. **Tarea:** qué hay que hacer, quién, para cuándo y con qué prioridad.
