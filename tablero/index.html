@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tablero de tareas · Caso de estudio · Angeles Barga</title>
+<meta name="description" content="Caso de estudio: sistema de gestión de tareas con story points y panel ejecutivo para Barga y Asoc. Demo interactiva en español e inglés.">
+<meta property="og:title" content="Un tablero que el director lee en diez segundos">
+<meta property="og:description" content="Caso de estudio de Angeles Barga: story points para el equipo, días y semáforo para el director.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a two-pane "ledger" — the team's sheet on the left, the director's reading on the right — then a single reading column for the case study. */
+:root{
+  --bg:#F5F6F8; --surface:#FFFFFF; --surface-2:#EEF1F6; --line:#D9DEE6;
+  --ink:#0E1B33; --ink-2:#5B6472; --navy:#16294A; --accent:#2457E0; --accent-soft:#E3EBFD;
+  --late:#B42318; --late-bg:#FDE7E5; --risk:#93400E; --risk-bg:#FEF1D2;
+  --ok:#166534; --ok-bg:#DDF6E6; --block:#5B21B6; --block-bg:#EDE7FD; --done:#475467; --done-bg:#EAECF0;
+  --display:"Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --body:"Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --radius:10px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0A1222; --surface:#111D33; --surface-2:#18263F; --line:#26375A;
+    --ink:#E7ECF5; --ink-2:#9AA6BA; --navy:#C9D6F2; --accent:#7398FF; --accent-soft:#1B2D55;
+    --late:#FF9A8F; --late-bg:#3A1714; --risk:#F6C46B; --risk-bg:#3A2A0E;
+    --ok:#7DDBA0; --ok-bg:#10301E; --block:#C3A8FF; --block-bg:#2A1C4D; --done:#B4BDCB; --done-bg:#1F2A3D;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0A1222; --surface:#111D33; --surface-2:#18263F; --line:#26375A;
+  --ink:#E7ECF5; --ink-2:#9AA6BA; --navy:#C9D6F2; --accent:#7398FF; --accent-soft:#1B2D55;
+  --late:#FF9A8F; --late-bg:#3A1714; --risk:#F6C46B; --risk-bg:#3A2A0E;
+  --ok:#7DDBA0; --ok-bg:#10301E; --block:#C3A8FF; --block-bg:#2A1C4D; --done:#B4BDCB; --done-bg:#1F2A3D;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+html[lang="en"] [data-lang="es"], html[lang="es"] [data-lang="en"]{display:none !important}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
+.col{max-width:720px}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+
+/* top bar */
+.bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:20px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:14px;color:var(--ink)}
+.mark{display:flex;align-items:flex-end;gap:3px;height:22px}
+.mark i{display:block;width:6px;background:var(--navy);border-radius:1px}
+.mark i:nth-child(1){height:12px}.mark i:nth-child(2){height:22px;background:var(--accent)}.mark i:nth-child(3){height:16px}
+.lang{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--surface)}
+.lang button{font:600 13px var(--body);border:0;background:transparent;color:var(--ink-2);padding:6px 14px;border-radius:999px;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--navy);color:var(--bg)}
+
+/* hero */
+.hero{padding-block:28px 36px}
+.eyebrow{font:600 12px var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+h1{font-family:var(--display);font-weight:700;font-size:clamp(2.1rem, 5.2vw, 3.9rem);line-height:1.02;letter-spacing:-.025em;margin:0 0 20px;max-width:16ch;text-wrap:balance;color:var(--ink)}
+.lede{font-size:clamp(1.05rem, 1.6vw, 1.22rem);color:var(--ink-2);max-width:62ch;margin:0 0 26px}
+.meta{display:flex;flex-wrap:wrap;gap:10px 28px;margin:0;padding:0;list-style:none;font-size:14px}
+.meta dt{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2);font-weight:600}
+.meta dd{margin:0;font-weight:600}
+
+/* demo */
+.demo-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin:0 0 12px}
+.demo-head p{margin:0;color:var(--ink-2);font-size:14px}
+.tag{font:500 12px var(--mono);color:var(--ink-2);background:var(--surface-2);border:1px solid var(--line);padding:3px 8px;border-radius:6px}
+.ledger{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:1080px){.ledger{grid-template-columns:minmax(0,1fr)}}
+.pane{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);min-width:0}
+.pane-h{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.pane-h h3{margin:0;font:700 15px var(--display);letter-spacing:-.01em}
+.pane-h small{color:var(--ink-2);font-size:12px}
+.ded{display:flex;flex-wrap:wrap;gap:8px 14px;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--surface-2);font-size:13px;color:var(--ink-2);align-items:center}
+.ded label{display:flex;gap:6px;align-items:center}
+select{font:500 13px var(--body);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:4px 6px;cursor:pointer}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{font:600 11px var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);text-align:left;padding:10px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+td.task{min-width:200px;font-weight:500}
+td.task span{display:block;font-size:12px;color:var(--ink-2);font-weight:400}
+td.auto{font-family:var(--mono);font-size:12px;color:var(--ink-2);white-space:nowrap;background:var(--surface-2)}
+th.auto{background:var(--surface-2)}
+.num{font-variant-numeric:tabular-nums}
+tr.is-done td{opacity:.55}
+.reset{font:600 12px var(--body);border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:6px;padding:5px 10px;cursor:pointer}
+
+/* director panel */
+.dir{background:var(--navy);color:var(--bg);border-color:transparent}
+:root .dir{--d-ink:#FFFFFF;--d-ink2:#B9C6E0;--d-line:rgba(255,255,255,.14);--d-card:rgba(255,255,255,.06)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .dir{background:#16294A}}
+:root[data-theme="dark"] .dir{background:#16294A}
+.dir .pane-h{border-color:var(--d-line)}
+.dir .pane-h h3{color:var(--d-ink)}
+.dir .pane-h small{color:var(--d-ink2)}
+.tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1px;background:var(--d-line);border-bottom:1px solid var(--d-line)}
+.tile{background:#16294A;padding:12px 10px;text-align:center}
+.tile b{display:block;font:700 28px/1 var(--display);color:var(--d-ink);font-variant-numeric:tabular-nums}
+.tile span{display:block;margin-top:6px;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--d-ink2);line-height:1.3}
+.tile.t-late b{color:#FF9A8F}.tile.t-risk b{color:#F6C46B}.tile.t-block b{color:#C3A8FF}.tile.t-flag b{color:#9DB6FF}
+@media (max-width:460px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.tile b{font-size:24px}}
+.dir-sec{padding:14px 16px 6px;font:600 11px var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--d-ink2)}
+.items{list-style:none;margin:0;padding:0 8px 10px}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:10px 8px;border-radius:8px}
+.item + .item{border-top:1px solid var(--d-line)}
+.item h4{margin:0;font:600 14px/1.35 var(--body);color:var(--d-ink)}
+.item p{margin:0;font-size:12.5px;color:var(--d-ink2);grid-column:1/-1}
+.item .when{font:500 12px var(--mono);color:var(--d-ink2);grid-column:1/-1}
+.empty{color:var(--d-ink2);font-size:13px;padding:6px 8px 12px}
+.pill{display:inline-flex;align-items:center;gap:6px;font:600 11.5px var(--body);padding:3px 9px;border-radius:999px;white-space:nowrap;align-self:start}
+.pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.s-late{color:var(--late);background:var(--late-bg)}.s-risk{color:var(--risk);background:var(--risk-bg)}
+.s-ok{color:var(--ok);background:var(--ok-bg)}.s-block{color:var(--block);background:var(--block-bg)}.s-done{color:var(--done);background:var(--done-bg)}
+.dir .s-late{color:#FFB4AB;background:rgba(255,120,105,.16)}.dir .s-risk{color:#F8D27F;background:rgba(246,196,107,.16)}
+.dir .s-ok{color:#8FE3AE;background:rgba(125,219,160,.14)}.dir .s-block{color:#D3BEFF;background:rgba(195,168,255,.16)}
+.flagnote{color:#9DB6FF;font-weight:600}
+
+/* case study */
+section.cs{padding-block:56px 0}
+h2{font-family:var(--display);font-weight:700;font-size:clamp(1.6rem,3vw,2.2rem);letter-spacing:-.02em;line-height:1.1;margin:0 0 16px;text-wrap:balance}
+.cs p{margin:0 0 14px;max-width:65ch}
+.reqs{list-style:none;padding:0;margin:20px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;max-width:900px}
+.reqs li{border-top:2px solid var(--accent);padding-top:10px;font-size:15px}
+.flow{list-style:none;counter-reset:s;padding:0;margin:24px 0 0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;max-width:1100px}
+@media (max-width:900px){.flow{grid-template-columns:minmax(0,1fr)}}
+.flow li{counter-increment:s;position:relative;padding:18px 18px 18px 0;border-top:1px solid var(--line)}
+@media (min-width:901px){.flow li + li{padding-left:18px;border-left:1px solid var(--line)}}
+.flow li::before{content:counter(s,decimal-leading-zero);display:block;font:500 12px var(--mono);color:var(--accent);margin-bottom:8px}
+.flow h3{margin:0 0 6px;font:700 17px var(--display)}
+.flow p{font-size:14px;color:var(--ink-2);margin:0 0 8px}
+.flow code{display:inline-block;font:500 12px var(--mono);background:var(--accent-soft);color:var(--ink);padding:3px 7px;border-radius:5px}
+.formula{margin:28px 0 0;max-width:900px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.formula header{padding:10px 16px;border-bottom:1px solid var(--line);font-size:12px;color:var(--ink-2);display:flex;gap:8px;align-items:center}
+.formula header b{font-family:var(--mono);color:var(--ink);font-weight:500}
+.formula pre{margin:0;padding:16px;overflow-x:auto;font:400 13px/1.7 var(--mono);color:var(--ink)}
+.formula .k{color:var(--accent)}.formula .c{color:var(--ink-2)}
+.rules{width:100%;max-width:900px;margin-top:8px;font-size:14px}
+.rules td{padding:12px 10px;vertical-align:top}
+.rules td:first-child{width:170px}
+.decisions{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:28px 36px;margin-top:22px;max-width:1000px}
+.decisions h3{margin:0 0 6px;font:700 18px/1.25 var(--display)}
+.decisions p{font-size:15px;color:var(--ink-2);margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;max-width:900px}
+.chips span{font-size:13.5px;font-weight:500;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface)}
+.chips span.code{font-family:var(--mono);font-size:12.5px}
+.next{list-style:none;padding:0;margin:20px 0 0;max-width:820px}
+.next li{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;padding:14px 0;border-top:1px solid var(--line)}
+@media (max-width:560px){.next li{grid-template-columns:minmax(0,1fr);gap:2px}}
+.next b{font:700 15px var(--display)}
+.next span{color:var(--ink-2);font-size:15px}
+.digest{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:32px;align-items:start;margin-top:40px;max-width:1040px}
+@media (max-width:820px){.digest{grid-template-columns:minmax(0,1fr)}}
+.digest h3{margin:0 0 8px;font:700 20px/1.25 var(--display)}
+.digest p{font-size:15px;color:var(--ink-2)}
+.digest .digest-note{font-size:13.5px;border-left:2px solid var(--accent);padding-left:10px}
+.mail{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;min-width:0}
+.mail-subj{padding:12px 16px;border-bottom:1px solid var(--line);font-weight:600;font-size:14px}
+.mail-body{padding:16px;background:var(--surface-2)}
+.mail-head{background:#16294A;color:#FFFFFF;border-radius:8px 8px 0 0;padding:14px 16px}
+.mail-head small{display:block;font-size:10px;letter-spacing:.12em;color:#B9C6E0}
+.mail-head b{font:700 17px var(--display)}
+.mail-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;background:var(--line)}
+.mail-tiles div{background:var(--surface);text-align:center;padding:10px 4px}
+.mail-tiles b{display:block;font:700 22px/1 var(--display);color:var(--ink)}
+.mail-tiles span{font-size:10px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-2)}
+.mail-tiles .m-late b{color:var(--late)}.mail-tiles .m-risk b{color:var(--risk)}.mail-tiles .m-flag b{color:var(--block)}
+.mail-sec{background:var(--surface);padding:14px 16px 4px}
+.mail-item{background:var(--surface);padding:6px 16px 14px;font-size:13.5px}
+.mail-item b{display:block;font-size:14.5px}
+.mail-item small{display:block;color:var(--ink-2);font-size:12px;margin:2px 0 4px}
+.mail-btn{background:var(--surface);border-radius:0 0 8px 8px;padding:4px 16px 16px}
+.mail-btn span{display:inline-block;background:var(--accent);color:#FFFFFF;font-weight:600;font-size:13px;padding:8px 14px;border-radius:6px}
+footer{margin-top:72px;padding-block:28px 40px;border-top:1px solid var(--line);color:var(--ink-2);font-size:13px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media (prefers-reduced-motion:no-preference){.item,.tile b{transition:color .2s ease, background-color .2s ease}}
+</style>
+<style>body{margin:0}img{max-width:100%}</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="bar">
+    <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>Angeles Barga</div>
+    <div class="lang" role="group" aria-label="Language / Idioma">
+      <button type="button" id="btn-es" data-set="es" aria-pressed="false">ES</button>
+      <button type="button" id="btn-en" data-set="en" aria-pressed="false">EN</button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <p class="eyebrow"><span data-lang="es">Caso de estudio · Operaciones</span><span data-lang="en">Case study · Operations</span></p>
+    <h1><span data-lang="es">Un tablero que el director lee en diez segundos</span><span data-lang="en">A task board the director reads in ten seconds</span></h1>
+    <p class="lede">
+      <span data-lang="es">Diseñé el sistema de gestión de tareas de Barga y Asoc., una inmobiliaria familiar con tres socios. El equipo estima con story points; el director ve días, fechas de entrega y un semáforo. Son los mismos datos, leídos de dos maneras.</span>
+      <span data-lang="en">I designed the task management system for Barga y Asoc., a family-run real estate firm with three partners. The team estimates in story points; the director sees days, delivery dates and a traffic light. Same data, read two ways.</span>
+    </p>
+    <dl class="meta">
+      <div><dt><span data-lang="es">Rol</span><span data-lang="en">Role</span></dt><dd><span data-lang="es">Directora de Marketing y Operaciones</span><span data-lang="en">Marketing &amp; Operations Director</span></dd></div>
+      <div><dt><span data-lang="es">Herramienta</span><span data-lang="en">Tool</span></dt><dd>Google Sheets</dd></div>
+      <div><dt><span data-lang="es">Usuarios</span><span data-lang="en">Users</span></dt><dd><span data-lang="es">3 socios, uso diario</span><span data-lang="en">3 partners, daily use</span></dd></div>
+      <div><dt><span data-lang="es">Año</span><span data-lang="en">Year</span></dt><dd>2026</dd></div>
+    </dl>
+  </section>
+
+  <section aria-labelledby="demo-title">
+    <div class="demo-head">
+      <p id="demo-title"><b data-lang="es">Probalo:</b><b data-lang="en">Try it:</b>
+        <span data-lang="es">cambiá un estado, los puntos o la dedicación y mirá cómo se actualiza la vista del director.</span>
+        <span data-lang="en">change a status, the points or someone's availability and watch the director's view update.</span></p>
+      <span class="tag"><span data-lang="es">datos de ejemplo</span><span data-lang="en">sample data</span></span>
+    </div>
+    <div class="ledger">
+      <div class="pane">
+        <div class="pane-h">
+          <h3><span data-lang="es">Vista del equipo · Tareas</span><span data-lang="en">Team view · Tasks</span></h3>
+          <button type="button" class="reset" id="reset"><span data-lang="es">Restablecer</span><span data-lang="en">Reset</span></button>
+        </div>
+        <div class="ded" id="ded"></div>
+        <div class="scroll">
+          <table>
+            <thead><tr>
+              <th><span data-lang="es">Tarea</span><span data-lang="en">Task</span></th>
+              <th><span data-lang="es">Resp.</span><span data-lang="en">Owner</span></th>
+              <th><span data-lang="es">Puntos</span><span data-lang="en">Points</span></th>
+              <th><span data-lang="es">Estado</span><span data-lang="en">Status</span></th>
+              <th><span data-lang="es">Avance</span><span data-lang="en">Progress</span></th>
+              <th><span data-lang="es">Límite</span><span data-lang="en">Due</span></th>
+              <th class="auto"><span data-lang="es">Días</span><span data-lang="en">Days</span></th>
+              <th class="auto"><span data-lang="es">Entrega</span><span data-lang="en">Delivery</span></th>
+            </tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="pane dir" aria-live="polite">
+        <div class="pane-h">
+          <h3><span data-lang="es">Vista del director</span><span data-lang="en">Director's view</span></h3>
+          <small id="today"></small>
+        </div>
+        <div class="tiles" id="tiles"></div>
+        <div class="dir-sec"><span data-lang="es">Necesita tu atención</span><span data-lang="en">Needs your attention</span></div>
+        <ul class="items" id="attn"></ul>
+        <div class="dir-sec"><span data-lang="es">En marcha y en tiempo</span><span data-lang="en">Under way and on track</span></div>
+        <ul class="items" id="ontrack"></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="cs">
+    <div class="col">
+      <h2><span data-lang="es">El problema</span><span data-lang="en">The problem</span></h2>
+      <p data-lang="es">Tres socios con roles distintos (dirección comercial, tecnología y marketing) llevaban tareas de redes, desarrollo web, trámites legales y ventas entre chats y notas sueltas. El socio director necesitaba saber qué se estaba haciendo y cuándo iba a estar listo, sin leer el detalle técnico ni aprender la jerga del equipo.</p>
+      <p data-lang="en">Three partners with different roles (sales leadership, technology and marketing) were tracking social media, web development, legal paperwork and sales across chats and loose notes. The managing partner needed to know what was being done and when it would be ready, without reading technical detail or learning the team's jargon.</p>
+    </div>
+    <ul class="reqs">
+      <li><span data-lang="es">Cargar una tarea lleva menos de un minuto, así se usa todos los días.</span><span data-lang="en">Adding a task takes under a minute, so it gets used every day.</span></li>
+      <li><span data-lang="es">Estimar sin discutir horas.</span><span data-lang="en">Estimate without arguing over hours.</span></li>
+      <li><span data-lang="es">Una vista para alguien de afuera: días, fechas y estado.</span><span data-lang="en">A view for an outsider: days, dates and status.</span></li>
+      <li><span data-lang="es">En la nube, compartido y sin pagar otra herramienta.</span><span data-lang="en">In the cloud, shared, with no new tool to pay for.</span></li>
+    </ul>
+  </section>
+
+  <section class="cs">
+    <h2><span data-lang="es">Cómo funciona</span><span data-lang="en">How it works</span></h2>
+    <p class="col" data-lang="es">Cada tarea recorre el mismo camino. Lo que el equipo carga en el paso 2 se convierte solo en lo que el director lee en el paso 5.</p>
+    <p class="col" data-lang="en">Every task follows the same path. What the team enters at step 2 turns into what the director reads at step 5, with no extra work.</p>
+    <ol class="flow">
+      <li><h3><span data-lang="es">Tarea</span><span data-lang="en">Task</span></h3>
+        <p data-lang="es">Qué hay que hacer, quién, para cuándo y con qué prioridad.</p><p data-lang="en">What needs doing, who owns it, when it is due and how urgent it is.</p></li>
+      <li><h3><span data-lang="es">Puntos</span><span data-lang="en">Points</span></h3>
+        <p data-lang="es">El equipo estima con Fibonacci. Mide esfuerzo y dudas comparando tareas, no horas.</p><p data-lang="en">The team estimates with Fibonacci. Points compare effort and uncertainty between tasks, not hours.</p>
+        <code>½ · 1 · 2 · 3 · 5 · 8 · 13 · ?</code></li>
+      <li><h3><span data-lang="es">Días</span><span data-lang="en">Days</span></h3>
+        <p data-lang="es">Los puntos se pasan a días hábiles según la dedicación de cada persona.</p><p data-lang="en">Points become working days, adjusted for how much time each person has.</p>
+        <code><span data-lang="es">3 pts ÷ 2 ÷ 50% = 3 días</span><span data-lang="en">3 pts ÷ 2 ÷ 50% = 3 days</span></code></li>
+      <li><h3><span data-lang="es">Entrega</span><span data-lang="en">Delivery</span></h3>
+        <p data-lang="es">Desde el inicio se cuentan días hábiles. El rango va de lo probable a lo probable × 1,5.</p><p data-lang="en">Working days are counted from the start date. The range runs from likely to likely × 1.5.</p>
+        <code><span data-lang="es">3 a 5 días</span><span data-lang="en">3 to 5 days</span></code></li>
+      <li><h3><span data-lang="es">Semáforo</span><span data-lang="en">Status</span></h3>
+        <p data-lang="es">Se compara la entrega estimada con la fecha límite, y el panel muestra primero lo urgente.</p><p data-lang="en">The estimated delivery is checked against the due date, and the panel lists what's urgent first.</p>
+        <code><span data-lang="es">atrasada · en riesgo · en tiempo</span><span data-lang="en">late · at risk · on track</span></code></li>
+    </ol>
+
+    <div class="formula">
+      <header><span data-lang="es">El panel del director es una sola consulta sobre la hoja de tareas</span><span data-lang="en">The director's panel is a single query over the task sheet</span> · <b>Google Sheets</b></header>
+<pre><span class="k">=QUERY</span>(Tareas!A5:Y204;
+  "select D, B, F, X, Y, K, R, T, V
+   where W is not null and (W &lt;= 3 or U = 'Sí')
+   order by W, K limit 10"; 0)
+<span class="c"><span data-lang="es">-- W ordena por gravedad: 1 atrasada · 2 bloqueada · 3 en riesgo · U = «avisar al director»</span><span data-lang="en">-- W ranks severity: 1 late · 2 blocked · 3 at risk · U = "flag for the director"</span></span></pre>
+    </div>
+
+    <div class="scroll">
+      <table class="rules">
+        <thead><tr><th><span data-lang="es">Estado</span><span data-lang="en">Status</span></th><th><span data-lang="es">Cuándo aparece</span><span data-lang="en">When it shows</span></th></tr></thead>
+        <tbody>
+          <tr><td><span class="pill s-late"><span data-lang="es">Atrasada</span><span data-lang="en">Late</span></span></td><td><span data-lang="es">Pasó la fecha límite y no está terminada.</span><span data-lang="en">The due date has passed and it isn't finished.</span></td></tr>
+          <tr><td><span class="pill s-block"><span data-lang="es">Bloqueada</span><span data-lang="en">Blocked</span></span></td><td><span data-lang="es">No puede avanzar. El equipo explica por qué en una línea.</span><span data-lang="en">It can't move forward. The team says why in one line.</span></td></tr>
+          <tr><td><span class="pill s-risk"><span data-lang="es">En riesgo</span><span data-lang="en">At risk</span></span></td><td><span data-lang="es">Vence en 3 días o menos, o la entrega estimada cae después de la fecha límite.</span><span data-lang="en">It's due in 3 days or less, or the estimated delivery lands after the due date.</span></td></tr>
+          <tr><td><span class="pill s-ok"><span data-lang="es">En tiempo</span><span data-lang="en">On track</span></span></td><td><span data-lang="es">La entrega estimada llega antes de la fecha límite.</span><span data-lang="en">The estimated delivery arrives before the due date.</span></td></tr>
+          <tr><td><span class="pill s-done"><span data-lang="es">Terminada</span><span data-lang="en">Done</span></span></td><td><span data-lang="es">Se cargan los puntos reales para calibrar las próximas estimaciones.</span><span data-lang="en">Actual points are logged to calibrate future estimates.</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="cs">
+    <h2><span data-lang="es">Decisiones de diseño</span><span data-lang="en">Design decisions</span></h2>
+    <div class="decisions">
+      <div><h3><span data-lang="es">Puntos para el equipo, días para el director</span><span data-lang="en">Points for the team, days for the director</span></h3>
+        <p data-lang="es">Los puntos ahorran discusiones al estimar. Los días son lo que entiende alguien de afuera. La conversión vive en una sola celda de configuración.</p>
+        <p data-lang="en">Points avoid long debates when estimating. Days are what an outsider understands. The conversion lives in a single settings cell.</p></div>
+      <div><h3><span data-lang="es">Rangos en lugar de fechas exactas</span><span data-lang="en">Ranges instead of exact dates</span></h3>
+        <p data-lang="es">«Entre el 2 y el 4 de diciembre» deja claro que es una estimación. Si se entrega dentro del rango, se cumplió.</p>
+        <p data-lang="en">"Between December 2 and 4" makes it clear this is an estimate. Delivering inside the range counts as on time.</p></div>
+      <div><h3><span data-lang="es">La dedicación cuenta</span><span data-lang="en">Availability matters</span></h3>
+        <p data-lang="es">Nadie trabaja jornada completa en el tablero. Cargar la dedicación de cada persona convierte días de trabajo en días de calendario realistas.</p>
+        <p data-lang="en">Nobody spends a full day on the board. Logging each person's availability turns working days into realistic calendar days.</p></div>
+      <div><h3><span data-lang="es">Lo urgente, primero</span><span data-lang="en">Urgent things first</span></h3>
+        <p data-lang="es">El panel ordena por gravedad: atrasadas, bloqueadas y en riesgo. El director no tiene que buscar: lee la primera lista.</p>
+        <p data-lang="en">The panel sorts by severity: late, blocked, at risk. The director doesn't search; they read the first list.</p></div>
+      <div><h3><span data-lang="es">Aprender de lo real</span><span data-lang="en">Learn from actuals</span></h3>
+        <p data-lang="es">Al cerrar una tarea se cargan los puntos reales. Con unas semanas de datos, el equipo ajusta cuántos puntos resuelve por día.</p>
+        <p data-lang="en">When a task closes, its actual points are logged. After a few weeks the team adjusts how many points it completes per day.</p></div>
+      <div><h3><span data-lang="es">Sin herramientas nuevas</span><span data-lang="en">No new tools</span></h3>
+        <p data-lang="es">Google Sheets ya lo usaban todos. Desplegables, colores y fórmulas lo hacen sentir como una app sin costo ni capacitación.</p>
+        <p data-lang="en">Everyone already used Google Sheets. Dropdowns, colors and formulas make it feel like an app, with no cost and no training.</p></div>
+    </div>
+  </section>
+
+  <section class="cs">
+    <h2><span data-lang="es">Qué construí</span><span data-lang="en">What I built</span></h2>
+    <p class="col" data-lang="es">Un archivo compartido con cuatro hojas: el panel del director, la hoja de tareas, la guía de uso y la configuración. Definí el proceso, las reglas de estimación y el semáforo, y armé cada fórmula y formato.</p>
+    <p class="col" data-lang="en">One shared file with four sheets: the director's panel, the task sheet, a how-to guide and the settings. I defined the process, the estimation rules and the status logic, and built every formula and format.</p>
+    <div class="chips">
+      <span><span data-lang="es">Diseño de procesos</span><span data-lang="en">Process design</span></span>
+      <span><span data-lang="es">Estimación ágil (story points)</span><span data-lang="en">Agile estimation (story points)</span></span>
+      <span><span data-lang="es">Reportes ejecutivos</span><span data-lang="en">Executive reporting</span></span>
+      <span><span data-lang="es">Formato condicional y validación de datos</span><span data-lang="en">Conditional formatting &amp; data validation</span></span>
+      <span class="code">QUERY</span><span class="code">LET</span><span class="code">WORKDAY</span><span class="code">ARRAYFORMULA</span><span class="code">INDEX / MATCH</span><span class="code">Apps Script</span>
+    </div>
+
+    <div class="digest">
+      <div class="digest-copy">
+        <h3><span data-lang="es">Resumen semanal automático</span><span data-lang="en">Automatic weekly digest</span></h3>
+        <p data-lang="es">Cada lunes a las 9, un script de Apps Script lee la hoja de tareas y le manda al director un mail con lo que pide su decisión, lo atrasado, lo bloqueado y lo que se entrega esa semana. Los destinatarios se editan en una celda, sin tocar código.</p>
+        <p data-lang="en">Every Monday at 9 a.m., an Apps Script job reads the task sheet and emails the director what needs a decision, what's late, what's blocked and what ships that week. Recipients live in one cell, so nobody has to touch code.</p>
+        <p class="digest-note" data-lang="es">El asunto ya resume la semana, así se entiende sin abrir el mail.</p>
+        <p class="digest-note" data-lang="en">The subject line already sums up the week, so it reads without opening the email.</p>
+      </div>
+      <figure class="mail" aria-label="Email preview">
+        <div class="mail-subj"><span data-lang="es">Resumen semanal 1/12 · 1 atrasada · 2 en riesgo · 1 para decidir</span><span data-lang="en">Weekly digest 12/1 · 1 late · 2 at risk · 1 to decide</span></div>
+        <div class="mail-body">
+          <div class="mail-head"><small>BARGA Y ASOC.</small><b><span data-lang="es">Resumen de la semana</span><span data-lang="en">This week at a glance</span></b></div>
+          <div class="mail-tiles">
+            <div><b>6</b><span data-lang="es">En marcha</span><span data-lang="en">Under way</span></div>
+            <div class="m-late"><b>1</b><span data-lang="es">Atrasadas</span><span data-lang="en">Late</span></div>
+            <div class="m-risk"><b>2</b><span data-lang="es">En riesgo</span><span data-lang="en">At risk</span></div>
+            <div class="m-flag"><b>1</b><span data-lang="es">Para decidir</span><span data-lang="en">To decide</span></div>
+          </div>
+          <div class="mail-sec"><span class="pill s-late"><span data-lang="es">Necesitan tu decisión · 1</span><span data-lang="en">Need your decision · 1</span></span></div>
+          <div class="mail-item"><b><span data-lang="es">Calendario de contenido de diciembre</span><span data-lang="en">December content calendar</span></b>
+            <small><span data-lang="es">Marketing · 1 a 2 días · entrega 2 – 3 dic · límite 3/12</span><span data-lang="en">Marketing · 1 to 2 days · delivery Dec 2 – 3 · due 12/3</span></small>
+            <span data-lang="es">Falta validar las fechas de lanzamiento.</span><span data-lang="en">Launch dates need sign-off.</span></div>
+          <div class="mail-btn"><span data-lang="es">Abrir el Panel Director</span><span data-lang="en">Open the director's panel</span></div>
+        </div>
+      </figure>
+    </div>
+  </section>
+
+  <section class="cs">
+    <h2><span data-lang="es">Próximas iteraciones</span><span data-lang="en">Next iterations</span></h2>
+    <ul class="next">
+      <li><b><span data-lang="es">Velocidad</span><span data-lang="en">Velocity</span></b><span><span data-lang="es">Puntos cerrados por semana y por persona, para calibrar la conversión a días con datos reales.</span><span data-lang="en">Points closed per week and per person, to calibrate the days conversion with real data.</span></span></li>
+      <li><b><span data-lang="es">Dependencias</span><span data-lang="en">Dependencies</span></b><span><span data-lang="es">Una columna «depende de» que corre la fecha de inicio cuando se atrasa la tarea previa.</span><span data-lang="en">A "depends on" column that pushes the start date when the previous task slips.</span></span></li>
+      <li><b><span data-lang="es">Carga por persona</span><span data-lang="en">Workload</span></b><span><span data-lang="es">Tareas en fila por persona, para que las entregas no se calculen como si todo arrancara el mismo día.</span><span data-lang="en">Queue each person's tasks, so deliveries aren't calculated as if everything started on the same day.</span></span></li>
+      <li><b><span data-lang="es">Desde el celular</span><span data-lang="en">From a phone</span></b><span><span data-lang="es">Un formulario corto para cargar tareas o cambiar estados sin abrir la planilla.</span><span data-lang="en">A short form to add tasks or update statuses without opening the spreadsheet.</span></span></li>
+    </ul>
+  </section>
+
+  <footer>
+    <span>Angeles Barga · Barga y Asoc. · 2026</span>
+    <span><span data-lang="es">Los datos de la demo son de ejemplo.</span><span data-lang="en">Demo data is illustrative.</span></span>
+  </footer>
+</div>
+
+<script>
+(function(){
+  const T = {
+    es:{todo:"Pendiente",doing:"En curso",blocked:"Bloqueada",done:"Terminada",
+        late:"Atrasada",risk:"En riesgo",ok:"En tiempo",block:"Bloqueada",nodate:"Sin fecha",
+        tiles:["En marcha","Atrasadas","En riesgo","Bloqueadas","Para decidir"],
+        day:"día",days:"días",to:"a",unest:"Sin estimar",dedLabel:"Dedicación semanal:",
+        allgood:"Nada urgente por ahora.",none:"No hay otras tareas en marcha.",
+        flag:"Pide tu decisión",due:"límite",today:"Hoy",locale:"es-AR"},
+    en:{todo:"To do",doing:"In progress",blocked:"Blocked",done:"Done",
+        late:"Late",risk:"At risk",ok:"On track",block:"Blocked",nodate:"No due date",
+        tiles:["Under way","Late","At risk","Blocked","Need a decision"],
+        day:"day",days:"days",to:"to",unest:"Not estimated",dedLabel:"Weekly availability:",
+        allgood:"Nothing urgent right now.",none:"No other tasks under way.",
+        flag:"Needs your call",due:"due",today:"Today",locale:"en-US"}
+  };
+  const OWNERS = {dir:{es:"Director",en:"Director"}, cto:{es:"CTO",en:"CTO"}, mkt:{es:"Marketing",en:"Marketing"}};
+  const SEED = [
+    {id:1,t:{es:"Calendario de contenido de diciembre",en:"December content calendar"},a:{es:"Redes",en:"Social"},o:"mkt",p:2,s:"doing",g:50,due:2,f:true,n:{es:"Falta validar las fechas de lanzamiento.",en:"Launch dates need sign-off."}},
+    {id:2,t:{es:"Fichas de propiedades en la web",en:"Property listing pages"},a:{es:"Tecnología",en:"Tech"},o:"cto",p:5,s:"doing",g:40,due:7,f:false,n:{es:"",en:""}},
+    {id:3,t:{es:"Consultas de la web al CRM",en:"Website inquiries into the CRM"},a:{es:"Tecnología",en:"Tech"},o:"cto",p:3,s:"todo",g:0,due:3,f:false,n:{es:"Arranca cuando estén las fichas.",en:"Starts once listings are live."}},
+    {id:4,t:{es:"Plantilla de informe de tasación",en:"Appraisal report template"},a:{es:"Operaciones",en:"Operations"},o:"dir",p:2,s:"blocked",g:30,due:5,f:false,n:{es:"Esperando datos de la escribanía.",en:"Waiting on data from the notary."}},
+    {id:5,t:{es:"Acuerdo con el fotógrafo",en:"Photographer agreement"},a:{es:"Operaciones",en:"Operations"},o:"dir",p:1,s:"todo",g:0,due:-1,f:false,n:{es:"Falta la firma.",en:"Signature pending."}},
+    {id:6,t:{es:"Perfil de X de la inmobiliaria",en:"The firm's X profile"},a:{es:"Redes",en:"Social"},o:"mkt",p:0.5,s:"done",g:100,due:-2,f:false,n:{es:"",en:""}},
+    {id:7,t:{es:"Informe de mercado para LinkedIn",en:"Market report for LinkedIn"},a:{es:"Redes",en:"Social"},o:"mkt",p:3,s:"todo",g:0,due:12,f:false,n:{es:"",en:""}},
+    {id:8,t:{es:"Tablero de métricas de la web",en:"Website analytics dashboard"},a:{es:"Tecnología",en:"Tech"},o:"cto",p:2,s:"todo",g:0,due:15,f:false,n:{es:"",en:""}}
+  ];
+  const SEED_DED = {dir:0.25, cto:0.5, mkt:0.5};
+  const PTS = [0.5,1,2,3,5,8,13,"?"], PPD = 2, MARGIN = 1.5, RISK_DAYS = 3;
+  let tasks = JSON.parse(JSON.stringify(SEED)), ded = Object.assign({}, SEED_DED), lang = "es";
+
+  const DAY = 864e5;
+  const today = (()=>{const d=new Date(); d.setHours(0,0,0,0); return d;})();
+  const isWE = d => d.getDay()===0 || d.getDay()===6;
+  function shiftWork(base,k){ // k working days from base (k may be negative)
+    const d = new Date(base); const step = k<0?-1:1; let n=Math.abs(k);
+    while(n>0){ d.setDate(d.getDate()+step); if(!isWE(d)) n--; }
+    return d;
+  }
+  function nthWorkday(n){ // n>=1, today counts as day 1 if it's a workday
+    const d = new Date(today); while(isWE(d)) d.setDate(d.getDate()+1);
+    return shiftWork(d, n-1);
+  }
+  function calc(t){
+    const r = {};
+    r.due = shiftWork(today, t.due);
+    if (typeof t.p === "number"){
+      r.days = t.p / PPD / (ded[t.o]||0.5);
+      const rem = r.days * (1 - t.g/100);
+      if (t.s !== "done"){ r.from = nthWorkday(Math.max(1, Math.ceil(rem))); r.to = nthWorkday(Math.max(1, Math.ceil(rem*MARGIN))); }
+    }
+    if (t.s==="done") r.st="done";
+    else if (t.s==="blocked") r.st="block";
+    else if (r.due < today) r.st="late";
+    else if ((r.due - today)/DAY <= RISK_DAYS || (r.to && r.to > r.due)) r.st="risk";
+    else r.st="ok";
+    r.rank = {late:1,block:2,risk:3,ok:4,done:9}[r.st];
+    return r;
+  }
+  const fmt = d => d.toLocaleDateString(T[lang].locale,{day:"numeric",month:"short"});
+  function daysTxt(r){
+    if (r.days==null) return T[lang].unest;
+    const a=Math.max(1,Math.ceil(r.days)), b=Math.max(1,Math.ceil(r.days*MARGIN));
+    if (a===b) return a+" "+(a===1?T[lang].day:T[lang].days);
+    return a+" "+T[lang].to+" "+b+" "+T[lang].days;
+  }
+  const delivTxt = r => !r.from ? "—" : (+r.from===+r.to ? fmt(r.from) : fmt(r.from)+" – "+fmt(r.to));
+  const ptsLabel = p => p===0.5?"½":String(p);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const opt = (v,label,sel) => `<option value="${v}"${sel?" selected":""}>${label}</option>`;
+
+  function renderDed(){
+    const L=T[lang];
+    document.getElementById("ded").innerHTML = `<span>${L.dedLabel}</span>` + Object.keys(OWNERS).map(k =>
+      `<label for="ded-${k}">${OWNERS[k][lang]}<select id="ded-${k}" data-ded="${k}">${[0.25,0.5,0.75,1].map(v=>opt(v,Math.round(v*100)+"%",ded[k]===v)).join("")}</select></label>`).join("");
+  }
+  function renderRows(){
+    const L=T[lang];
+    document.getElementById("rows").innerHTML = tasks.map(t=>{
+      const r=calc(t);
+      return `<tr class="${t.s==="done"?"is-done":""}">
+        <td class="task">${esc(t.t[lang])}<span>${esc(t.a[lang])}</span></td>
+        <td>${OWNERS[t.o][lang]}</td>
+        <td><select id="p-${t.id}" data-id="${t.id}" data-k="p" aria-label="Points">${PTS.map(p=>opt(p,ptsLabel(p),p===t.p)).join("")}</select></td>
+        <td><select id="s-${t.id}" data-id="${t.id}" data-k="s" aria-label="Status">${["todo","doing","blocked","done"].map(s=>opt(s,L[s],s===t.s)).join("")}</select></td>
+        <td><select id="g-${t.id}" data-id="${t.id}" data-k="g" aria-label="Progress">${[0,25,40,50,75,100].map(g=>opt(g,g+"%",g===t.g)).join("")}</select></td>
+        <td class="num">${fmt(r.due)}</td>
+        <td class="auto">${daysTxt(r)}</td>
+        <td class="auto">${delivTxt(r)}</td>
+      </tr>`;
+    }).join("");
+  }
+  function pill(st){ const L=T[lang]; return `<span class="pill s-${st}">${L[st]}</span>`; }
+  function renderDir(){
+    const L=T[lang];
+    const all = tasks.map(t=>({t,r:calc(t)})), act = all.filter(x=>x.t.s!=="done");
+    const cnt = st => act.filter(x=>x.r.st===st).length;
+    const n = [act.length, cnt("late"), cnt("risk"), cnt("block"), act.filter(x=>x.t.f).length];
+    const cls = ["","t-late","t-risk","t-block","t-flag"];
+    document.getElementById("tiles").innerHTML = n.map((v,i)=>`<div class="tile ${cls[i]}"><b>${v}</b><span>${L.tiles[i]}</span></div>`).join("");
+    act.sort((a,b)=> a.r.rank-b.r.rank || a.r.due-b.r.due);
+    const item = x => `<li class="item"><h4>${esc(x.t.t[lang])}</h4>${pill(x.r.st)}
+      <span class="when">${OWNERS[x.t.o][lang]} · ${daysTxt(x.r)} · ${delivTxt(x.r)} · ${L.due} ${fmt(x.r.due)}</span>
+      ${x.t.f?`<p class="flagnote">${L.flag}${x.t.n[lang]?": "+esc(x.t.n[lang]):""}</p>`:(x.t.n[lang]&&x.r.st!=="ok"?`<p>${esc(x.t.n[lang])}</p>`:"")}</li>`;
+    const attn = act.filter(x=>x.r.rank<=3 || x.t.f), rest = act.filter(x=>!(x.r.rank<=3 || x.t.f));
+    document.getElementById("attn").innerHTML = attn.length ? attn.map(item).join("") : `<li class="empty">${L.allgood}</li>`;
+    document.getElementById("ontrack").innerHTML = rest.length ? rest.map(item).join("") : `<li class="empty">${L.none}</li>`;
+    document.getElementById("today").textContent = L.today+": "+today.toLocaleDateString(L.locale,{weekday:"long",day:"numeric",month:"long"});
+  }
+  function render(){ renderDed(); renderRows(); renderDir(); }
+
+  function setLang(l){
+    lang = l==="en"?"en":"es";
+    document.documentElement.lang = lang;
+    document.getElementById("btn-es").setAttribute("aria-pressed", lang==="es");
+    document.getElementById("btn-en").setAttribute("aria-pressed", lang==="en");
+    try{ localStorage.setItem("tablero-lang", lang); }catch(e){}
+    if (location.hash !== "#"+lang){ try{ history.replaceState(null,"","#"+lang); }catch(e){} }
+    render();
+  }
+  document.addEventListener("change", e=>{
+    const el=e.target;
+    if (el.dataset.ded){ ded[el.dataset.ded]=parseFloat(el.value); render(); return; }
+    if (el.dataset.id){
+      const t=tasks.find(x=>x.id===+el.dataset.id), k=el.dataset.k;
+      if (k==="p") t.p = el.value==="?" ? "?" : parseFloat(el.value);
+      if (k==="g"){ t.g=+el.value; if(t.g===100) t.s="done"; else if(t.s==="done") t.s="doing"; }
+      if (k==="s"){ t.s=el.value; if(t.s==="done") t.g=100; else if(t.g===100) t.g=75; }
+      renderRows(); renderDir();
+      const again=document.getElementById(el.id); if(again) again.focus();
+    }
+  });
+  document.querySelectorAll("[data-set]").forEach(b=>b.addEventListener("click",()=>setLang(b.dataset.set)));
+  document.getElementById("reset").addEventListener("click",()=>{ tasks=JSON.parse(JSON.stringify(SEED)); ded=Object.assign({},SEED_DED); render(); });
+  window.addEventListener("hashchange",()=>{ const h=location.hash.slice(1); if((h==="en"||h==="es") && h!==lang) setLang(h); });
+
+  let start = location.hash.slice(1);
+  if (start!=="en" && start!=="es"){
+    try{ start = localStorage.getItem("tablero-lang"); }catch(e){ start=null; }
+    if (start!=="en" && start!=="es") start = (navigator.language||"es").toLowerCase().startsWith("es") ? "es" : "en";
+  }
+  setLang(start);
+})();
+</script>
+
+</body>
+</html>
